@@ -104,18 +104,23 @@ public class ModNativeLoader {
                 }
 
                 ensureReadOnly(targetFile);
-                System.load(targetFile.getAbsolutePath());
 
-                if (ModManager.ensurePreloaderLoaded()) {
-                    if (!ModManager.initializeLoadedMod(
-                            targetFile.getAbsolutePath(),
-                            cachedEntry.sourceDirectory.getAbsolutePath(),
-                            mod)) {
-                        Log.e(TAG, "Failed to finish native initialization for " + mod.getDisplayName());
-                        notifyFailure(listener, mod, new UnsatisfiedLinkError("Failed to finish native initialization"));
-                        continue;
-                    }
+                // A native mod is not successfully loaded until the Preloader has
+                // initialized it. Never report success when the Preloader is absent.
+                if (!ModManager.ensurePreloaderLoaded()) {
+                    throw new UnsatisfiedLinkError("Failed to load Preloader");
                 }
+
+                System.load(targetFile.getAbsolutePath());
+                if (!ModManager.initializeLoadedMod(
+                        targetFile.getAbsolutePath(),
+                        cachedEntry.sourceDirectory.getAbsolutePath(),
+                        mod)) {
+                    Log.e(TAG, "Failed to finish native initialization for " + mod.getDisplayName());
+                    notifyFailure(listener, mod, new UnsatisfiedLinkError("Failed to finish native initialization"));
+                    continue;
+                }
+
                 if (listener != null) {
                     listener.onModLoadFinished(mod);
                 }
