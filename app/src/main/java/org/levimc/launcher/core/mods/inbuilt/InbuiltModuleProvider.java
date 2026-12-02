@@ -195,7 +195,7 @@ public final class InbuiltModuleProvider {
 
     private static RuntimeConfigSchema createLocalConfigSchema(Context context, UnifiedMod mod) {
         String modId = mod.getId();
-        if (ModIds.CHICK_PET.equals(modId) || ModIds.MORE_BUTTONS.equals(modId)) return null;
+        if (ModIds.CHICK_PET.equals(modId) || ModIds.MORE_BUTTONS.equals(modId) || isAetherUtility(modId)) return null;
         boolean hotbar = ModIds.HOTBAR_SLOT.equals(modId);
         boolean gyro = ModIds.GYRO.equals(modId);
         boolean zoom = ModIds.ZOOM.equals(modId);
@@ -291,7 +291,7 @@ public final class InbuiltModuleProvider {
                                                               InbuiltModManager manager,
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
-        if (ModIds.MORE_BUTTONS.equals(modId)) return configs;
+        if (ModIds.MORE_BUTTONS.equals(modId) || isAetherUtility(modId)) return configs;
         if (ModIds.POJAV_CONTROLS.equals(modId)) {
             configs.add(activationKeybind(context, manager, modId));
             configs.add(config(CFG_EDIT_CONTROLS,
