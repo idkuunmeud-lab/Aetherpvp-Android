@@ -42,6 +42,7 @@ public class InbuiltOverlayManager {
     private volatile boolean hasPressedKeybinds;
     private int modMenuShortcutHeld = KeyEvent.KEYCODE_UNKNOWN;
     private final Map<String, BaseOverlayButton> modOverlayMap = new HashMap<>();
+    private final Map<String, AetherUtilityOverlay> aetherUtilityOverlays = new HashMap<>();
     private final Map<String, ExternalButtonOverlay> externalButtonOverlayMap = new HashMap<>();
     private final Map<String, MoreButtonOverlay> moreButtonOverlayMap = new HashMap<>();
     private final Map<Integer, HotbarSlotOverlay> hotbarSlotOverlayMap = new HashMap<>();
@@ -232,6 +233,10 @@ public class InbuiltOverlayManager {
         refreshRuntimeVisibility();
     }
 
+    private static boolean isAetherUtility(String id) {
+        return ModIds.DEVICE_CLOCK.equals(id) || ModIds.SESSION_TIMER.equals(id) || ModIds.BATTERY_LEVEL.equals(id) || ModIds.BATTERY_TEMPERATURE.equals(id) || ModIds.CHARGING_STATUS.equals(id) || ModIds.MEMORY_USAGE.equals(id) || ModIds.STORAGE_FREE.equals(id) || ModIds.NETWORK_TYPE.equals(id) || ModIds.WIFI_SIGNAL.equals(id) || ModIds.SCREEN_RESOLUTION.equals(id) || ModIds.SCREEN_REFRESH.equals(id) || ModIds.DEVICE_ORIENTATION.equals(id) || ModIds.ANDROID_VERSION.equals(id) || ModIds.DEVICE_MODEL.equals(id) || ModIds.UPTIME.equals(id) || ModIds.DATE_DISPLAY.equals(id) || ModIds.MEDIA_VOLUME.equals(id) || ModIds.SCREEN_BRIGHTNESS.equals(id) || ModIds.THERMAL_STATUS.equals(id) || ModIds.NETWORK_STATUS.equals(id);
+    }
+
     private void restorePersistedInbuiltModState(InbuiltModManager manager, String modId) {
         if (manager.resolveInbuiltModEnabled(modId, false)) {
             handleModToggle(modId, true);
@@ -267,6 +272,13 @@ public class InbuiltOverlayManager {
             keybindControllers.put(modId, controller);
             return controller;
         }
+        if (isAetherUtility(modId)) {
+            AetherUtilityOverlay utility = new AetherUtilityOverlay(activity, modId);
+            utility.show(savedX, savedY);
+            aetherUtilityOverlays.put(modId, utility);
+            return;
+        }
+
         switch (modId) {
             case ModIds.QUICK_DROP: controller = new QuickDropOverlay(activity); break;
             case ModIds.CAMERA_PERSPECTIVE: controller = new CameraPerspectiveOverlay(activity); break;
@@ -391,6 +403,11 @@ public class InbuiltOverlayManager {
     }
 
     private void hideModOverlay(String modId) {
+        AetherUtilityOverlay utility = aetherUtilityOverlays.remove(modId);
+        if (utility != null) {
+            utility.hide();
+            return;
+        }
         if (modId.equals(ModIds.HOTBAR_SLOT)) {
             hideHotbarSlots();
             return;
@@ -742,6 +759,8 @@ public class InbuiltOverlayManager {
         }
         overlays.clear();
         modOverlayMap.clear();
+        for (AetherUtilityOverlay utility : aetherUtilityOverlays.values()) utility.hide();
+        aetherUtilityOverlays.clear();
         externalButtonOverlayMap.clear();
         moreButtonOverlayMap.clear();
         hotbarSlotOverlayMap.clear();
