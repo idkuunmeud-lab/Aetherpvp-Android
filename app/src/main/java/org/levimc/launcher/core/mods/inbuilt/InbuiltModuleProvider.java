@@ -18,6 +18,7 @@ import java.util.List;
 
 public final class InbuiltModuleProvider {
     private static final String GROUP_ID = "inbuilt";
+    private static final String AETHER_GOLD_GROUP_ID = "aetherpvp_gold";
     private static final String MOD_ID = "inbuilt";
 
     private static final String CFG_OVERLAY_SIZE = "overlay_size";
@@ -53,6 +54,7 @@ public final class InbuiltModuleProvider {
         InbuiltOverlayManager overlayManager = InbuiltOverlayManager.getInstance();
         String groupName = activity.getString(R.string.mod_menu_group_inbuilt);
         List<UnifiedMod> mods = new ArrayList<>();
+        String aetherGroupName = activity.getString(R.string.mod_menu_group_aether_gold);
 
         mods.add(create(activity, manager, overlayManager, ModIds.QUICK_DROP,
                 R.string.inbuilt_mod_quick_drop, R.string.inbuilt_mod_quick_drop_desc,
@@ -100,6 +102,67 @@ public final class InbuiltModuleProvider {
                 R.string.inbuilt_mod_hotbar_slot, R.string.inbuilt_mod_hotbar_slot_desc,
                 groupName));
 
+        mods.add(create(activity, manager, overlayManager, ModIds.DEVICE_CLOCK,
+                R.string.inbuilt_mod_device_clock, R.string.inbuilt_mod_device_clock_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.SESSION_TIMER,
+                R.string.inbuilt_mod_session_timer, R.string.inbuilt_mod_session_timer_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.BATTERY_LEVEL,
+                R.string.inbuilt_mod_battery_level, R.string.inbuilt_mod_battery_level_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.BATTERY_TEMPERATURE,
+                R.string.inbuilt_mod_battery_temperature, R.string.inbuilt_mod_battery_temperature_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.CHARGING_STATUS,
+                R.string.inbuilt_mod_charging_status, R.string.inbuilt_mod_charging_status_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.MEMORY_USAGE,
+                R.string.inbuilt_mod_memory_usage, R.string.inbuilt_mod_memory_usage_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.STORAGE_FREE,
+                R.string.inbuilt_mod_storage_free, R.string.inbuilt_mod_storage_free_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.NETWORK_TYPE,
+                R.string.inbuilt_mod_network_type, R.string.inbuilt_mod_network_type_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.WIFI_SIGNAL,
+                R.string.inbuilt_mod_wifi_signal, R.string.inbuilt_mod_wifi_signal_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.SCREEN_RESOLUTION,
+                R.string.inbuilt_mod_screen_resolution, R.string.inbuilt_mod_screen_resolution_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.SCREEN_REFRESH,
+                R.string.inbuilt_mod_screen_refresh, R.string.inbuilt_mod_screen_refresh_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.DEVICE_ORIENTATION,
+                R.string.inbuilt_mod_device_orientation, R.string.inbuilt_mod_device_orientation_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.ANDROID_VERSION,
+                R.string.inbuilt_mod_android_version, R.string.inbuilt_mod_android_version_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.DEVICE_MODEL,
+                R.string.inbuilt_mod_device_model, R.string.inbuilt_mod_device_model_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.UPTIME,
+                R.string.inbuilt_mod_device_uptime, R.string.inbuilt_mod_device_uptime_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.DATE_DISPLAY,
+                R.string.inbuilt_mod_date_display, R.string.inbuilt_mod_date_display_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.MEDIA_VOLUME,
+                R.string.inbuilt_mod_media_volume, R.string.inbuilt_mod_media_volume_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.SCREEN_BRIGHTNESS,
+                R.string.inbuilt_mod_screen_brightness, R.string.inbuilt_mod_screen_brightness_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.THERMAL_STATUS,
+                R.string.inbuilt_mod_thermal_status, R.string.inbuilt_mod_thermal_status_desc,
+                aetherGroupName));
+        mods.add(create(activity, manager, overlayManager, ModIds.NETWORK_STATUS,
+                R.string.inbuilt_mod_network_status, R.string.inbuilt_mod_network_status_desc,
+                aetherGroupName));
+
         return mods;
     }
 
@@ -110,6 +173,7 @@ public final class InbuiltModuleProvider {
                 ? overlayManager.isModActive(id)
                 : manager.resolveInbuiltModEnabled(id, false);
         boolean customConfig = ModIds.MORE_BUTTONS.equals(id);
+        boolean aetherGold = ModIds.AETHER_CROSSHAIR.equals(id) || isAetherUtility(id);
         UnifiedMod result = new UnifiedMod(
                 id,
                 activity.getString(nameRes),
@@ -119,8 +183,8 @@ public final class InbuiltModuleProvider {
                 active,
                 createConfigs(activity, manager, id),
                 customConfig,
-                GROUP_ID,
-                groupName,
+                aetherGold ? AETHER_GOLD_GROUP_ID : GROUP_ID,
+                aetherGold ? activity.getString(R.string.mod_menu_group_aether_gold) : groupName,
                 (mod, enabled) -> setEnabled(manager, mod, enabled),
                 (mod, config, value) -> setConfig(manager, mod, config, value),
                 ModIds.MORE_BUTTONS.equals(id) ? mod -> MoreButtonsEditor.show(activity) : null
@@ -131,7 +195,7 @@ public final class InbuiltModuleProvider {
 
     private static RuntimeConfigSchema createLocalConfigSchema(Context context, UnifiedMod mod) {
         String modId = mod.getId();
-        if (ModIds.CHICK_PET.equals(modId) || ModIds.MORE_BUTTONS.equals(modId)) return null;
+        if (ModIds.CHICK_PET.equals(modId) || ModIds.MORE_BUTTONS.equals(modId) || isAetherUtility(modId)) return null;
         boolean hotbar = ModIds.HOTBAR_SLOT.equals(modId);
         boolean gyro = ModIds.GYRO.equals(modId);
         boolean zoom = ModIds.ZOOM.equals(modId);
@@ -227,7 +291,7 @@ public final class InbuiltModuleProvider {
                                                               InbuiltModManager manager,
                                                               String modId) {
         List<UnifiedMod.ConfigEntry> configs = new ArrayList<>();
-        if (ModIds.MORE_BUTTONS.equals(modId)) return configs;
+        if (ModIds.MORE_BUTTONS.equals(modId) || isAetherUtility(modId)) return configs;
         if (ModIds.POJAV_CONTROLS.equals(modId)) {
             configs.add(activationKeybind(context, manager, modId));
             configs.add(config(CFG_EDIT_CONTROLS,
@@ -395,6 +459,10 @@ public final class InbuiltModuleProvider {
 
     private static String hotbarSlotConfigKey(int slot, String setting) {
         return CFG_HOTBAR_SLOT_PREFIX + slot + "_" + setting;
+    }
+
+    private static boolean isAetherUtility(String id) {
+        return ModIds.DEVICE_CLOCK.equals(id) || ModIds.SESSION_TIMER.equals(id) || ModIds.BATTERY_LEVEL.equals(id) || ModIds.BATTERY_TEMPERATURE.equals(id) || ModIds.CHARGING_STATUS.equals(id) || ModIds.MEMORY_USAGE.equals(id) || ModIds.STORAGE_FREE.equals(id) || ModIds.NETWORK_TYPE.equals(id) || ModIds.WIFI_SIGNAL.equals(id) || ModIds.SCREEN_RESOLUTION.equals(id) || ModIds.SCREEN_REFRESH.equals(id) || ModIds.DEVICE_ORIENTATION.equals(id) || ModIds.ANDROID_VERSION.equals(id) || ModIds.DEVICE_MODEL.equals(id) || ModIds.UPTIME.equals(id) || ModIds.DATE_DISPLAY.equals(id) || ModIds.MEDIA_VOLUME.equals(id) || ModIds.SCREEN_BRIGHTNESS.equals(id) || ModIds.THERMAL_STATUS.equals(id) || ModIds.NETWORK_STATUS.equals(id);
     }
 
     private static void setEnabled(InbuiltModManager manager, UnifiedMod mod, boolean enabled) {

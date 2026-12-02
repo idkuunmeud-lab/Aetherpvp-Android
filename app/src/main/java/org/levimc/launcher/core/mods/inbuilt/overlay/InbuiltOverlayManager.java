@@ -36,12 +36,23 @@ public class InbuiltOverlayManager {
             ModIds.SNAPLOOK, ModIds.VIRTUAL_CURSOR, ModIds.GYRO,
             ModIds.POJAV_CONTROLS, ModIds.HOTBAR_SLOT
     };
+
+    private static final String[] AETHER_UTILITY_MOD_IDS = {
+            ModIds.DEVICE_CLOCK, ModIds.SESSION_TIMER, ModIds.BATTERY_LEVEL,
+            ModIds.BATTERY_TEMPERATURE, ModIds.CHARGING_STATUS, ModIds.MEMORY_USAGE,
+            ModIds.STORAGE_FREE, ModIds.NETWORK_TYPE, ModIds.WIFI_SIGNAL,
+            ModIds.SCREEN_RESOLUTION, ModIds.SCREEN_REFRESH, ModIds.DEVICE_ORIENTATION,
+            ModIds.ANDROID_VERSION, ModIds.DEVICE_MODEL, ModIds.UPTIME,
+            ModIds.DATE_DISPLAY, ModIds.MEDIA_VOLUME, ModIds.SCREEN_BRIGHTNESS,
+            ModIds.THERMAL_STATUS, ModIds.NETWORK_STATUS
+    };
     private final Map<String, Boolean> modActiveStates = new HashMap<>();
     private final Map<String, BaseOverlayButton> keybindControllers = new HashMap<>();
     private final Map<Integer, List<String>> pressedKeybinds = new HashMap<>();
     private volatile boolean hasPressedKeybinds;
     private int modMenuShortcutHeld = KeyEvent.KEYCODE_UNKNOWN;
     private final Map<String, BaseOverlayButton> modOverlayMap = new HashMap<>();
+    private final Map<String, AetherUtilityOverlay> aetherUtilityOverlays = new HashMap<>();
     private final Map<String, ExternalButtonOverlay> externalButtonOverlayMap = new HashMap<>();
     private final Map<String, MoreButtonOverlay> moreButtonOverlayMap = new HashMap<>();
     private final Map<Integer, HotbarSlotOverlay> hotbarSlotOverlayMap = new HashMap<>();
@@ -188,6 +199,9 @@ public class InbuiltOverlayManager {
         modActiveStates.put(ModIds.POJAV_CONTROLS, false);
         modActiveStates.put(ModIds.MORE_BUTTONS, false);
         modActiveStates.put(ModIds.HOTBAR_SLOT, false);
+        for (String utilityModId : AETHER_UTILITY_MOD_IDS) {
+            modActiveStates.put(utilityModId, false);
+        }
 
         modPositionMap.put(ModIds.QUICK_DROP, nextY + SPACING);
         modPositionMap.put(ModIds.CAMERA_PERSPECTIVE, nextY + SPACING * 2);
@@ -225,11 +239,18 @@ public class InbuiltOverlayManager {
         restorePersistedInbuiltModState(manager, ModIds.POJAV_CONTROLS);
         restorePersistedInbuiltModState(manager, ModIds.MORE_BUTTONS);
         restorePersistedInbuiltModState(manager, ModIds.HOTBAR_SLOT);
+        for (String utilityModId : AETHER_UTILITY_MOD_IDS) {
+            restorePersistedInbuiltModState(manager, utilityModId);
+        }
 
         modMenuButton = new ModMenuButton(activity);
         modMenuButton.show(START_X, nextY);
         refreshExternalButtons();
         refreshRuntimeVisibility();
+    }
+
+    private static boolean isAetherUtility(String id) {
+        return ModIds.DEVICE_CLOCK.equals(id) || ModIds.SESSION_TIMER.equals(id) || ModIds.BATTERY_LEVEL.equals(id) || ModIds.BATTERY_TEMPERATURE.equals(id) || ModIds.CHARGING_STATUS.equals(id) || ModIds.MEMORY_USAGE.equals(id) || ModIds.STORAGE_FREE.equals(id) || ModIds.NETWORK_TYPE.equals(id) || ModIds.WIFI_SIGNAL.equals(id) || ModIds.SCREEN_RESOLUTION.equals(id) || ModIds.SCREEN_REFRESH.equals(id) || ModIds.DEVICE_ORIENTATION.equals(id) || ModIds.ANDROID_VERSION.equals(id) || ModIds.DEVICE_MODEL.equals(id) || ModIds.UPTIME.equals(id) || ModIds.DATE_DISPLAY.equals(id) || ModIds.MEDIA_VOLUME.equals(id) || ModIds.SCREEN_BRIGHTNESS.equals(id) || ModIds.THERMAL_STATUS.equals(id) || ModIds.NETWORK_STATUS.equals(id);
     }
 
     private void restorePersistedInbuiltModState(InbuiltModManager manager, String modId) {
@@ -304,6 +325,13 @@ public class InbuiltOverlayManager {
 
         int savedX = manager.getOverlayPositionX(modId, centerX);
         int savedY = manager.getOverlayPositionY(modId, centerY);
+
+        if (isAetherUtility(modId)) {
+            AetherUtilityOverlay utility = new AetherUtilityOverlay(activity, modId);
+            utility.show(savedX, savedY);
+            aetherUtilityOverlays.put(modId, utility);
+            return;
+        }
 
         switch (modId) {
             case ModIds.QUICK_DROP:
@@ -391,6 +419,11 @@ public class InbuiltOverlayManager {
     }
 
     private void hideModOverlay(String modId) {
+        AetherUtilityOverlay utility = aetherUtilityOverlays.remove(modId);
+        if (utility != null) {
+            utility.hide();
+            return;
+        }
         if (modId.equals(ModIds.HOTBAR_SLOT)) {
             hideHotbarSlots();
             return;
@@ -742,6 +775,8 @@ public class InbuiltOverlayManager {
         }
         overlays.clear();
         modOverlayMap.clear();
+        for (AetherUtilityOverlay utility : aetherUtilityOverlays.values()) utility.hide();
+        aetherUtilityOverlays.clear();
         externalButtonOverlayMap.clear();
         moreButtonOverlayMap.clear();
         hotbarSlotOverlayMap.clear();
