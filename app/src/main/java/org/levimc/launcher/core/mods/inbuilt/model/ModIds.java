@@ -18,5 +18,26 @@ public final class ModIds {
     public static final String AETHER_CROSSHAIR = "aether_crosshair";
     public static final String MOD_MENU = "mod_menu";
 
+    public static final String DEVICE_CLOCK = "device_clock";
+    public static final String SESSION_TIMER = "session_timer";
+    public static final String BATTERY_LEVEL = "battery_level";
+    public static final String BATTERY_TEMPERATURE = "battery_temperature";
+    public static final String CHARGING_STATUS = "charging_status";
+    public static final String MEMORY_USAGE = "memory_usage";
+    public static final String STORAGE_FREE = "storage_free";
+    public static final String NETWORK_TYPE = "network_type";
+    public static final String WIFI_SIGNAL = "wifi_signal";
+    public static final String SCREEN_RESOLUTION = "screen_resolution";
+    public static final String SCREEN_REFRESH = "screen_refresh";
+    public static final String DEVICE_ORIENTATION = "device_orientation";
+    public static final String ANDROID_VERSION = "android_version";
+    public static final String DEVICE_MODEL = "device_model";
+    public static final String UPTIME = "device_uptime";
+    public static final String DATE_DISPLAY = "date_display";
+    public static final String MEDIA_VOLUME = "media_volume";
+    public static final String SCREEN_BRIGHTNESS = "screen_brightness";
+    public static final String THERMAL_STATUS = "thermal_status";
+    public static final String NETWORK_STATUS = "network_status";
+
     private ModIds() {}
 }
