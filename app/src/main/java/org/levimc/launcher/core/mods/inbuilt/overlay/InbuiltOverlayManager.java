@@ -272,13 +272,6 @@ public class InbuiltOverlayManager {
             keybindControllers.put(modId, controller);
             return controller;
         }
-        if (isAetherUtility(modId)) {
-            AetherUtilityOverlay utility = new AetherUtilityOverlay(activity, modId);
-            utility.show(savedX, savedY);
-            aetherUtilityOverlays.put(modId, utility);
-            return;
-        }
-
         switch (modId) {
             case ModIds.QUICK_DROP: controller = new QuickDropOverlay(activity); break;
             case ModIds.CAMERA_PERSPECTIVE: controller = new CameraPerspectiveOverlay(activity); break;
@@ -316,6 +309,13 @@ public class InbuiltOverlayManager {
 
         int savedX = manager.getOverlayPositionX(modId, centerX);
         int savedY = manager.getOverlayPositionY(modId, centerY);
+
+        if (isAetherUtility(modId)) {
+            AetherUtilityOverlay utility = new AetherUtilityOverlay(activity, modId);
+            utility.show(savedX, savedY);
+            aetherUtilityOverlays.put(modId, utility);
+            return;
+        }
 
         switch (modId) {
             case ModIds.QUICK_DROP:
