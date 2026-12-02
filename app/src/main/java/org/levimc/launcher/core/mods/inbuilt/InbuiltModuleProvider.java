@@ -18,6 +18,7 @@ import java.util.List;
 
 public final class InbuiltModuleProvider {
     private static final String GROUP_ID = "inbuilt";
+    private static final String AETHER_GOLD_GROUP_ID = "aetherpvp_gold";
     private static final String MOD_ID = "inbuilt";
 
     private static final String CFG_OVERLAY_SIZE = "overlay_size";
@@ -110,6 +111,7 @@ public final class InbuiltModuleProvider {
                 ? overlayManager.isModActive(id)
                 : manager.resolveInbuiltModEnabled(id, false);
         boolean customConfig = ModIds.MORE_BUTTONS.equals(id);
+        boolean aetherGold = ModIds.AETHER_CROSSHAIR.equals(id);
         UnifiedMod result = new UnifiedMod(
                 id,
                 activity.getString(nameRes),
@@ -119,8 +121,8 @@ public final class InbuiltModuleProvider {
                 active,
                 createConfigs(activity, manager, id),
                 customConfig,
-                GROUP_ID,
-                groupName,
+                aetherGold ? AETHER_GOLD_GROUP_ID : GROUP_ID,
+                aetherGold ? activity.getString(R.string.mod_menu_group_aether_gold) : groupName,
                 (mod, enabled) -> setEnabled(manager, mod, enabled),
                 (mod, config, value) -> setConfig(manager, mod, config, value),
                 ModIds.MORE_BUTTONS.equals(id) ? mod -> MoreButtonsEditor.show(activity) : null
